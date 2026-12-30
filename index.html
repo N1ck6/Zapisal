@@ -1,661 +1,146 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Записал — текст, слайды и конспект онлайн-пары</title>
-<meta name="description" content="Записал записывает звук и видео онлайн-пары, показывает текст речи прямо во время занятия, сохраняет показанную презентацию и после пары собирает конспект. Windows, Chrome, Edge, Яндекс Браузер, Opera. 3 недели бесплатно, без регистрации.">
-<meta property="og:title" content="Записал — конспект онлайн-пары пишется сам">
-<meta property="og:description" content="Текст речи во время пары, сохранённая презентация и готовый конспект после неё. 3 недели бесплатно.">
+<title>Записал — запись лекций и конспекты для Windows и Android</title>
+<meta name="description" content="Слушайте лекцию, а к записи, тексту и заданиям вернитесь после пары. Попробуйте Записал на Windows и Android. Первые 21 день бесплатно.">
+<meta property="og:title" content="Записал — от лекции до конспекта">
+<meta property="og:description" content="Запись, расшифровка и конспект в одном месте. Для Windows и Android.">
 <meta property="og:image" content="https://n1ck6.github.io/Zapisal/social-preview.png">
-<meta name="theme-color" content="#000000">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="theme-color" content="#faf7f1">
+<link rel="icon" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>
-  // Уровень эффектов решаем до первой отрисовки: «лёгкий» — телефон, слабый ноутбук, экономия трафика,
-  // «уменьшить движение» в Windows; «полный» — остальные (может стать лёгким после замера кадров ниже).
-  (function () {
-    var n = navigator, c = n.connection || {};
-    var weak = matchMedia("(prefers-reduced-motion: reduce)").matches || c.saveData || /2g/.test(c.effectiveType || "")
-      || (n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4)
-      || matchMedia("(pointer: coarse)").matches;
-    document.documentElement.dataset.fx = weak ? "lite" : "full";
-    document.documentElement.dataset.device = /Android|iPhone|iPad|iPod|Mobile/i.test(n.userAgent) ? "phone" : "pc";
-  })();
-</script>
-<style>
-  :root {
-    --bg: #000000;
-    --surface: #181818;
-    --surface-2: #1f1f1f;
-    --surface-3: #272727;
-    --line: #313131;
-    --text: #f4f4f5;
-    --muted: #a1a1aa;
-    --dim: #71717a;
-    --accent: #8b6cff;
-    --accent-2: #22d3ee;
-    --rec: #ff5a5f;
-    --ok: #4ade80;
-    --paper: #fbf8f1;
-    --ink: #1f3a8a;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; overflow-x: clip; }
-  body { background: var(--bg); color: var(--text); font: 400 16px/24px "Manrope", system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-  a { color: inherit; }
-  img, video { display: block; max-width: 100%; }
-  h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
-  p, li { text-wrap: pretty; }
-  /* выделение: на тёмном — светящийся фиолетовый, на бумаге — жёлтый маркер, как в тетради */
-  ::selection { background: rgba(139, 108, 255, .38); color: #fff; text-shadow: 0 0 10px rgba(34, 211, 238, .85), 0 0 2px rgba(255, 255, 255, .6); }
-  .hero h1::selection { color: #fff; }
-  .paper ::selection, .sheet ::selection, .mini-paper ::selection, .paper::selection, .sheet::selection { background: rgba(255, 221, 51, .75); color: var(--ink); text-shadow: none; }
-  section[id], .cta[id], .demo { scroll-margin-top: 88px; }
-  .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
-  .skip { position: absolute; left: 16px; top: -48px; padding: 8px 12px; background: var(--text); color: #000; border-radius: 8px; z-index: 100; transition: transform .3s var(--ease); }
-  .skip:focus { transform: translateY(64px); }
-  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-  [data-device="phone"] .only-pc, [data-device="pc"] .only-phone { display: none !important; }
-
-  /* --- Кнопки --- */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 12px; border: 1px solid transparent;
-    font: 600 16px/24px "Manrope", sans-serif; text-decoration: none; cursor: pointer; transition: transform .3s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease); }
-  .btn:hover { transform: translateY(-2px); }
-  .btn:active { transform: scale(.98); }
-  .btn.primary { background: var(--text); color: #000; }
-  .btn.primary:hover { background: #fff; }
-  .btn.ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
-  .btn.ghost:hover { background: var(--surface-2); }
-  .btn.small { padding: 8px 12px; font-size: 14px; line-height: 20px; border-radius: 8px; }
-  .btn svg { width: 20px; height: 20px; flex: none; }
-  /* стрелка к живому окну справа: раз в несколько секунд чуть подаётся вправо — окно можно нажимать */
-  .demo-go .arr { width: 16px; height: 16px; color: var(--muted); transition: transform .3s var(--ease), color .3s var(--ease); }
-  .demo-go:hover .arr { transform: translateX(4px); color: var(--text); }
-  [data-fx="full"] .demo-go .arr { animation: nudge 4s var(--ease) 2s infinite; }
-  @keyframes nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(4px); } 90% { transform: none; } }
-
-  /* --- Навигация: плавающая плашка --- */
-  .nav { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 16px;
-    padding: 8px 8px 8px 16px; border-radius: 16px; background: rgba(24, 24, 24, .72); border: 1px solid var(--line);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); width: max-content; max-width: calc(100% - 24px); }
-  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; text-decoration: none; }
-  .logo img { width: 24px; height: 24px; border-radius: 6px; }
-  .nav-links { display: flex; gap: 4px; }
-  .nav-links a { padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 20px; color: var(--muted); text-decoration: none; transition: color .3s var(--ease), background-color .3s var(--ease); }
-  .nav-links a:hover, .nav-links a.on { color: var(--text); background: var(--surface-3); }
-  @media (max-width: 720px) { .nav-links { display: none; } }
-
-  /* --- Фон: живой только на «полном» уровне --- */
-  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease); }
-  [data-fx="full"] #fx.on { opacity: 1; }
-
-  section { padding: 96px 0; }
-  .eyebrow { display: inline-block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--accent-2); margin-bottom: 12px; }
-  .head { max-width: 680px; margin-bottom: 48px; }
-  .head.c { margin-inline: auto; text-align: center; }
-  .head h2 { font-size: 36px; line-height: 40px; }
-  .head p { margin-top: 16px; color: var(--muted); font-size: 18px; line-height: 28px; }
-  @media (max-width: 640px) { section { padding: 64px 0; } .head h2 { font-size: 30px; line-height: 36px; } }
-
-  /* --- Появление при прокрутке --- */
-  .reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-  .reveal.in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .reveal { transform: none; } }
-
-  /* --- Первый экран --- */
-  .hero { padding: 144px 0 64px; }
-  .hero-grid { display: grid; grid-template-columns: 1fr 440px; gap: 64px; align-items: center; }
-  .hero h1 { max-width: 680px; font-size: 60px; line-height: 1; background: linear-gradient(90deg, #ffffff, #9b9b9b); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero .sub { max-width: 680px; margin-top: 24px; font-size: 18px; line-height: 28px; color: var(--muted); }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-  .proof { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; font-size: 14px; line-height: 20px; color: var(--dim); }
-  .proof span { display: inline-flex; align-items: center; gap: 8px; }
-  .proof span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
-  .phone-note { max-width: 680px; margin-top: 24px; padding: 12px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--muted); }
-  .final .phone-note { margin-inline: auto; }
-  .copied { font-size: 14px; color: var(--ok); min-height: 20px; margin-top: 8px; }
-  @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 48px; } .demo { margin-inline: auto; } }
-  @media (max-width: 640px) { .hero { padding-top: 112px; } .hero h1 { font-size: 36px; line-height: 40px; } .cta .btn { flex: 1 1 100%; } }
-
-  /* --- Интерактивное демо: ненастоящее окно расширения --- */
-  .demo { position: relative; width: 100%; max-width: 440px; }
-  /* высота окна постоянная: текст пары занимает свободное место, и окно не прыгает, когда появляются слайд и «конспект готов» */
-  .win { display: flex; flex-direction: column; height: 472px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 16px; box-shadow: 0 32px 80px rgba(0, 0, 0, .6); }
-  [data-fx="full"] .win { transition: transform .5s var(--ease); transform-style: preserve-3d; }
-  .win-top { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; }
-  .win-top .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-  .win-top .days { margin-left: auto; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--dim); }
-  .tabsel { padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .controls { display: flex; justify-content: center; gap: 12px; margin: 16px 0 8px; }
-  .round { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 20px; cursor: pointer;
-    display: grid; place-items: center; transition: transform .3s var(--ease), background-color .3s var(--ease), opacity .3s var(--ease); }
-  .round:hover { transform: translateY(-2px); background: var(--surface-3); }
-  .round:active { transform: scale(.96); }
-  .round:disabled { opacity: .35; cursor: default; transform: none; }
-  .round.rec i { width: 20px; height: 20px; border-radius: 50%; background: var(--rec); transition: border-radius .3s var(--ease), transform .3s var(--ease); }
-  .round.rec.hint { animation: hint 1.6s var(--ease) infinite; }
-  @keyframes hint { 50% { box-shadow: 0 0 0 8px rgba(255, 90, 95, .18); } }
-  .round.rec.flash { animation: flash .6s var(--ease) 3; }
-  @keyframes flash { 50% { box-shadow: 0 0 0 12px rgba(255, 90, 95, .35); transform: scale(1.06); } }
-  .status { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; color: var(--muted); min-height: 20px; }
-  .status b { color: var(--rec); font-weight: 600; }
-  .live { margin-top: 12px; flex: 1 1 0; min-height: 0; overflow: hidden; border-radius: 12px; background: var(--surface-2); padding: 12px; font-size: 14px; line-height: 20px; color: var(--muted);
-    -webkit-mask-image: linear-gradient(transparent, #000 32px); mask-image: linear-gradient(transparent, #000 32px); display: flex; flex-direction: column; justify-content: flex-end; }
-  .live p { margin-top: 8px; animation: rise .5s var(--ease) both; }
-  .live p.draft { color: var(--dim); }
-  .live p.star::before { content: "⭐ "; }
-  .live .ph { color: var(--dim); text-align: center; margin: auto; }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-  .chip { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 8px; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 20px; animation: rise .5s var(--ease) both; }
-  .chip .slide { flex: none; width: 64px; height: 40px; border-radius: 4px; background: #fff; color: #111; font-size: 8px; line-height: 10px; padding: 4px; overflow: hidden; }
-  .chip .slide b { display: block; font-size: 9px; }
-  .done { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 20px; animation: rise .5s var(--ease) both; }
-  .done .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .again { border: none; background: none; color: var(--accent-2); font: inherit; cursor: pointer; padding: 0; }
-  /* бумажный конспект выезжает из-под окна */
-  .paper { position: absolute; left: 6%; right: 6%; top: calc(100% - 12px); z-index: -1; padding: 16px 24px; border-radius: 12px; background: var(--paper); color: var(--ink);
-    font: 600 20px/24px "Caveat", cursive; opacity: 0; transform: translateY(-96px) rotate(-1deg); transition: opacity .8s var(--ease), transform .8s var(--ease);
-    background-image: repeating-linear-gradient(transparent 0 23px, #d6e4f2 23px 24px); box-shadow: 0 24px 48px rgba(0, 0, 0, .5); }
-  .paper.in { opacity: 1; transform: translateY(0) rotate(-1deg); }
-  .paper h4 { font: 700 24px/32px "Caveat", cursive; color: #d62f2f; }
-  .demo-note { margin-top: 12px; text-align: center; font-size: 14px; line-height: 20px; color: var(--dim); }
-  /* на ПК бумажка ложится в отступ под первым экраном: окно не сдвигается, когда она появляется */
-  .hero { position: relative; z-index: 1; }
-  @media (max-width: 960px) { .demo.has-paper { margin-bottom: 160px; } }
-
-  /* --- Ролик --- */
-  .film { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); aspect-ratio: 16 / 9; }
-  .film video { width: 100%; height: 100%; object-fit: cover; }
-  .film .play { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .25); border: none; cursor: pointer; color: #fff; transition: opacity .3s var(--ease); }
-  .film .play span { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; background: rgba(0, 0, 0, .6); backdrop-filter: blur(8px); font: 600 16px/24px "Manrope", sans-serif; transition: transform .3s var(--ease); }
-  .film .play:hover span { transform: scale(1.04); }
-  .film.started .play { opacity: 0; pointer-events: none; }
-  @media (max-width: 640px) { .film { aspect-ratio: 9 / 16; max-height: 80svh; margin-inline: auto; max-width: calc(80svh * 9 / 16); } }
-
-  /* --- Три шага --- */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .step { padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
-  .step .art { height: 120px; border-radius: 12px; background: var(--surface-2); margin-bottom: 24px; display: grid; place-items: center; overflow: hidden; }
-  .step .n { font-size: 14px; line-height: 20px; color: var(--dim); }
-  .step h3 { font-size: 20px; line-height: 28px; margin: 8px 0; }
-  .step p { color: var(--muted); }
-  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
-  .wave { display: flex; gap: 4px; align-items: center; height: 64px; }
-  .wave i { width: 4px; border-radius: 2px; background: var(--accent); height: 24px; }
-  [data-fx="full"] .wave i, .in .wave i { animation: wave 1.2s var(--ease) infinite alternate; }
-  .wave i:nth-child(odd) { animation-delay: -.4s; } .wave i:nth-child(3n) { animation-delay: -.8s; }
-  @keyframes wave { from { transform: scaleY(.3); } to { transform: scaleY(1.6); } }
-  .typed { width: 80%; display: grid; gap: 8px; }
-  .typed i { height: 8px; border-radius: 4px; background: var(--surface-3); transform-origin: left; }
-  .in .typed i { animation: type 2.4s var(--ease) infinite; }
-  .typed i:nth-child(2) { width: 85%; animation-delay: .3s; } .typed i:nth-child(3) { width: 60%; animation-delay: .6s; }
-  @keyframes type { 0% { transform: scaleX(0); } 40%, 100% { transform: scaleX(1); } }
-  .mini-paper { width: 70%; height: 88px; border-radius: 8px; background: var(--paper); color: var(--ink); padding: 8px 12px; font: 600 16px/20px "Caveat", cursive; transform: rotate(-3deg); }
-  .mini-paper b { color: #d62f2f; }
-
-  /* --- Слоган: слова загораются по одному --- */
-  .tagline { padding: 128px 0; }
-  .tagline p { max-width: 760px; margin-inline: auto; text-align: center; font-size: 48px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
-  .tagline span { color: rgba(244, 244, 245, .3); transition: color .6s var(--ease); }
-  .tagline span.lit { color: var(--text); }
-  @media (max-width: 640px) { .tagline p { font-size: 30px; line-height: 36px; } }
-
-  /* --- Возможности --- */
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .card { padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); transition: transform .5s var(--ease), border-color .3s var(--ease); }
-  .card:hover { border-color: #3f3f46; }
-  [data-fx="full"] .card:hover { transform: translateY(-4px); }
-  .card .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-3); font-size: 20px; margin-bottom: 16px; }
-  .card h3 { font-size: 18px; line-height: 28px; margin-bottom: 8px; }
-  .card p { color: var(--muted); font-size: 14px; line-height: 20px; }
-  .card.wide { grid-column: span 2; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .card.wide { grid-column: auto; } }
-  /* телефон: значок слева от заголовка, меньше отступов — девять карточек листаются в полтора раза быстрее */
-  @media (max-width: 640px) {
-    .grid { gap: 8px; }
-    .card { display: grid; grid-template-columns: 32px 1fr; column-gap: 12px; padding: 16px; border-radius: 16px; }
-    .card .ic { width: 32px; height: 32px; border-radius: 8px; font-size: 16px; margin: 0; grid-row: span 2; }
-    .card h3 { font-size: 16px; line-height: 24px; margin: 4px 0; }
-    .card p { grid-column: 2; }
-  }
-
-  /* --- Пример конспекта --- */
-  .sample { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .sheet { border-radius: 24px; padding: 32px; background: var(--paper); color: var(--ink); font: 500 20px/24px "Caveat", cursive;
-    background-image: repeating-linear-gradient(transparent 0 23px, #d6e4f2 23px 24px); }
-  .sheet h3 { font: 700 30px/36px "Caveat", cursive; color: #d62f2f; margin-bottom: 8px; }
-  .sheet h4 { font: 700 24px/24px "Caveat", cursive; margin-top: 24px; }
-  .sheet .f { display: inline-block; padding: 0 8px; border: 2px solid #d62f2f; border-radius: 8px; margin: 4px 0; }
-  .md { border-radius: 24px; padding: 24px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--muted); }
-  .md h3 { color: var(--text); font-size: 18px; line-height: 28px; margin-bottom: 8px; }
-  .md h4 { color: var(--text); font-size: 14px; margin-top: 16px; }
-  .md ul { padding-left: 16px; margin-top: 4px; }
-  .md .tag { display: inline-block; margin-top: 16px; padding: 2px 8px; border-radius: 8px; background: var(--surface-3); color: var(--accent-2); font-size: 12px; line-height: 16px; }
-  @media (max-width: 860px) { .sample { grid-template-columns: 1fr; } }
-
-  /* --- Вопросы --- */
-  .faq { max-width: 760px; margin-inline: auto; display: grid; gap: 8px; }
-  .faq details { border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
-  .faq summary { list-style: none; cursor: pointer; padding: 16px 24px; font-weight: 600; display: flex; justify-content: space-between; gap: 16px; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: "+"; color: var(--dim); font-weight: 500; transition: transform .3s var(--ease); }
-  .faq details[open] summary::after { transform: rotate(45deg); }
-  .faq details p { padding: 0 24px 16px; color: var(--muted); }
-
-  /* --- Финал --- */
-  .final { text-align: center; }
-  .final h2 { font-size: 48px; line-height: 1; max-width: 680px; margin-inline: auto; }
-  .final p { color: var(--muted); margin: 16px auto 0; max-width: 560px; }
-  .final .cta { justify-content: center; }
-  @media (max-width: 640px) { .final h2 { font-size: 30px; line-height: 36px; } }
-  footer { border-top: 1px solid var(--line); padding: 32px 0; font-size: 14px; line-height: 20px; color: var(--dim); }
-  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-  footer nav { display: flex; gap: 24px; }
-  footer a { text-decoration: none; } footer a:hover { color: var(--text); }
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" href="media/Manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="media/studio.css">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('paper')||'light'}catch{}</script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">К содержанию</a>
-<canvas id="fx" aria-hidden="true"></canvas>
-
-<header class="nav">
-  <a class="logo" href="#top"><img src="apple-touch-icon.png" alt="">Записал</a>
-  <nav class="nav-links" aria-label="Разделы">
-    <a href="#demo">Демо</a><a href="#how">Как работает</a><a href="#features">Возможности</a><a href="#faq">Вопросы</a>
-  </nav>
-  <a class="btn primary small only-pc" data-dl href="https://github.com/N1ck6/Zapisal/releases/latest/download/Zapisal-Setup.exe">Скачать</a>
-  <a class="btn primary small only-phone" href="#get">Попробовать</a>
+<header class="wrap">
+ <a href="#top" class="brand"><img src="apple-touch-icon.png" alt="">Записал</a>
+ <nav><a href="#how">Как работает</a><a href="#features">Возможности</a><a href="#price">Стоимость</a><a href="#faq">Вопросы</a></nav>
+ <div class="row"><button id="theme" aria-label="Сменить тему"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button><a class="btn small" href="#get">Скачать <span>↓</span></a></div>
 </header>
-
 <main id="main">
-  <!-- 1. Обещание и живое демо -->
-  <section class="hero" id="top">
-    <div class="wrap hero-grid">
-      <div>
-        <h1>Слушайте пару.<br>Конспект запишется сам.</h1>
-        <p class="sub">Записал записывает звук и видео онлайн-пары, показывает текст речи прямо во время занятия,
-          сохраняет презентацию преподавателя и после пары собирает конспект.</p>
-        <p class="phone-note only-phone">💻 Записал — программа для компьютера с Windows. Бот в Telegram пришлёт ссылку на установку, откройте её на ПК.</p>
-        <div class="cta" id="get">
-          <a class="btn primary only-pc" data-dl href="https://github.com/N1ck6/Zapisal/releases/latest/download/Zapisal-Setup.exe">
-            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 144v64a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-64a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0Zm-101.66 5.66a8 8 0 0 0 11.32 0l40-40a8 8 0 0 0-11.32-11.32L136 124.69V32a8 8 0 0 0-16 0v92.69L93.66 98.34a8 8 0 0 0-11.32 11.32Z"/></svg>
-            Скачать для Windows</a>
-          <a class="btn primary only-phone" data-bot="pc" href="https://t.me/LandingZapisalBot?start=site_phone" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.88 26.19a9 9 0 0 0-9.16-1.57L17.06 103.93a14.22 14.22 0 0 0 2.43 27.21L72 141.45V200a15.92 15.92 0 0 0 10 14.83 15.91 15.91 0 0 0 17.51-3.73l25.32-26.26L165 220a15.88 15.88 0 0 0 10.51 4 16.3 16.3 0 0 0 5-.79 15.85 15.85 0 0 0 10.67-11.63L231.77 35a9 9 0 0 0-2.89-8.81ZM78.15 126.35l-49.61-9.73 139.2-54.48ZM88 200v-47.48l24.79 21.74Zm87.53 8-82.68-72.5 119-85.29Z"/></svg>Открыть в Telegram</a>
-          <button class="btn ghost only-phone" type="button" id="copyLink">Скопировать ссылку</button>
-          <a class="btn ghost only-pc demo-go" href="#demo">Нажать ● в демо<svg class="arr" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m221.66 133.66-72 72a8 8 0 0 1-11.32-11.32L196.69 136H40a8 8 0 0 1 0-16h156.69l-58.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32Z"/></svg></a>
-        </div>
-        <div class="copied only-phone" id="copied" aria-live="polite"></div>
-        <div class="proof"><span>3 недели бесплатно</span><span>Без регистрации и карты</span><span>Windows 10 и 11</span></div>
-      </div>
-
-      <div class="demo" id="demo" aria-label="Демо окна расширения: нажмите кнопку записи">
-        <div class="win" id="win">
-          <div class="win-top"><span>Записал</span><span class="dot"></span><span class="days">🎁 21 день</span></div>
-          <div class="tabsel">🎓 Теория вероятностей · Телемост</div>
-          <div class="controls">
-            <button class="round rec hint" id="dRec" type="button" aria-label="Начать запись"><i></i></button>
-            <button class="round" id="dStar" type="button" aria-label="Отметить важный момент" disabled>⭐</button>
-            <button class="round" id="dStop" type="button" aria-label="Остановить и сделать конспект" disabled>■</button>
-          </div>
-          <div class="status"><span id="dState">Нажмите ●, чтобы начать</span><b id="dTime"></b></div>
-          <div class="live" id="dLive"><div class="ph">Здесь появится текст пары</div></div>
-          <div id="dExtra"></div>
-        </div>
-        <div class="paper" id="dPaper" aria-hidden="true">
-          <h4>Условная вероятность</h4>
-          P(A|B) = P(AB) / P(B)<br>
-          ⭐ Формула Байеса — будет на экзамене<br>
-          ДЗ: задачи 4–7 к 14 ноября
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Ролик -->
-  <section id="film">
-    <div class="wrap">
-      <div class="head c reveal"><span class="eyebrow">50 секунд</span><h2>Одна пара с Записал</h2></div>
-      <div class="film reveal" id="filmBox">
-        <video playsinline preload="none" controls aria-label="Ролик: Записал во время онлайн-пары"
-               data-land="media/demo-16x9" data-port="media/demo-9x16"></video>
-        <button class="play" type="button" id="filmPlay"><span>▶ Смотреть со звуком</span></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Как это работает -->
-  <section id="how">
-    <div class="wrap">
-      <div class="head reveal"><span class="eyebrow">Как это работает</span><h2>Звук, текст, конспект</h2>
-        <p>Расширение в браузере слушает вкладку с парой, программа на компьютере превращает речь в текст. В звонок никто не подключается.</p></div>
-      <div class="steps">
-        <div class="step reveal"><div class="art"><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-          <span class="n">Шаг 1</span><h3>Откройте пару и нажмите ●</h3><p>Телемост, МТС Линк, Сферум, Zoom или видео на YouTube: всё, что идёт во вкладке браузера.</p></div>
-        <div class="step reveal"><div class="art"><div class="typed" aria-hidden="true"><i></i><i></i><i></i></div></div>
-          <span class="n">Шаг 2</span><h3>Текст идёт прямо во время пары</h3><p>Отвлеклись — прочитайте или спросите «что было только что?». Презентация сохраняется сама, кадр за кадром.</p></div>
-        <div class="step reveal"><div class="art"><div class="mini-paper" aria-hidden="true"><b>Конспект</b><br>формулы, ДЗ, сроки</div></div>
-          <span class="n">Шаг 3</span><h3>После пары — конспект</h3><p>С разделами, формулами, заданиями и слайдами. В Markdown для Obsidian и в PDF.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="tagline" aria-label="Главное">
-    <p id="tagline">Вы слушаете преподавателя. Текст, презентация и конспект остаются за программой.</p>
-  </section>
-
-  <!-- 4. Возможности -->
-  <section id="features">
-    <div class="wrap">
-      <div class="head reveal"><span class="eyebrow">Что получаете</span><h2>Всё, что пригодится на паре и после</h2></div>
-      <div class="grid">
-        <div class="card wide reveal"><div class="ic">📝</div><h3>Конспект после каждой пары</h3><p>Главное, определения, формулы, разобранные примеры, задания и сроки. Отмеченные ⭐ моменты попадают в конспект. Конспект можно составить заново, если хочется иначе.</p></div>
-        <div class="card reveal"><div class="ic">💬</div><h3>«Что было только что?»</h3><p>Пересказ последних минут, если отвлеклись или пропал звук.</p></div>
-        <div class="card reveal"><div class="ic">🖼️</div><h3>Презентация сохраняется сама</h3><p>Каждый новый слайд, который показывает преподаватель, ложится в конспект и в PDF. Лишние кадры убираются в редакторе.</p></div>
-        <div class="card reveal"><div class="ic">🎬</div><h3>Звук и видео пары</h3><p>Запись остаётся у вас: можно пересмотреть любой момент.</p></div>
-        <div class="card reveal"><div class="ic">⚡</div><h3>Лекция с YouTube за минуту</h3><p>Ролик на YouTube, Rutube или VK Видео: конспект по субтитрам без записи.</p></div>
-        <div class="card reveal"><div class="ic">🗂️</div><h3>Расписание и папки</h3><p>Напомнит о паре и откроет ссылку. Каждый предмет в своей папке.</p></div>
-        <div class="card reveal"><div class="ic">🔎</div><h3>Чат по всем лекциям</h3><p>Спросите, как к зачёту: ответ с опорой на ваши расшифровки.</p></div>
-        <div class="card reveal"><div class="ic">🔔</div><h3>Перекличка</h3><p>Если назовут вашу фамилию, окно пары выйдет на передний план.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. Пример конспекта -->
-  <section id="sample">
-    <div class="wrap">
-      <div class="head reveal"><span class="eyebrow">Пример</span><h2>Так выглядит конспект</h2><p>PDF рукописным шрифтом и тот же конспект в Markdown для Obsidian.</p></div>
-      <div class="sample">
-        <div class="sheet reveal">
-          <h3>Теория вероятностей · лекция 7</h3>
-          <h4>Условная вероятность</h4>
-          Вероятность A при условии, что B уже случилось:<br>
-          <span class="f">P(A|B) = P(AB) / P(B)</span><br>
-          <h4>⭐ Формула Байеса</h4>
-          Пересчитываем вероятность гипотезы после опыта.<br>
-          Преподаватель: «будет на экзамене».
-          <h4>Задания и сроки</h4>
-          Задачи 4–7 из сборника — к 14 ноября.
-        </div>
-        <div class="md reveal">
-          <h3>Теория вероятностей — лекция 7</h3>
-          <h4>Главное</h4>
-          <ul><li>Условная вероятность и независимость событий</li><li>Формула полной вероятности</li><li>⭐ Формула Байеса (будет на экзамене)</li></ul>
-          <h4>Разобранные примеры</h4>
-          <ul><li>Две урны с шарами: вероятность, что шар из первой</li><li>Тест на болезнь: почему 99% точности — не 99% уверенности</li></ul>
-          <h4>Задания и сроки</h4>
-          <ul><li>Задачи 4–7 — к 14 ноября</li></ul>
-          <span class="tag">#теория_вероятностей</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Вопросы -->
-  <section id="faq">
-    <div class="wrap">
-      <div class="head c reveal"><span class="eyebrow">Вопросы</span><h2>Коротко и честно</h2></div>
-      <div class="faq reveal">
-        <details><summary>Сколько это стоит?</summary><p>Первые 3 недели всё бесплатно, без регистрации и карты: программа включает пробный период сама. Дальше, если понравится, 100 ⭐ Telegram за 5 месяцев на двух компьютерах. Автопродления нет.</p></details>
-        <details><summary>Нужен ли Telegram?</summary><p>Нет. Telegram-бот нужен, только чтобы оплатить после пробного периода или написать разработчику.</p></details>
-        <details><summary>На чём работает?</summary><p>Windows 10 и 11, браузер Chrome, Edge, Яндекс Браузер или Opera. Телефоны и Mac пока не поддерживаются.</p></details>
-        <details><summary>Нужна ли мощная видеокарта?</summary><p>Нет. С видеокартой NVIDIA текст распознаётся прямо на компьютере. Без неё — через бесплатный облачный сервис (из России может понадобиться VPN): мастер настройки покажет, где взять ключ за пару минут.</p></details>
-        <details><summary>Windows пишет «Windows защитил ваш компьютер»</summary><p>Так Windows встречает программы без платной подписи. Нажмите «Подробнее», затем «Выполнить в любом случае». Записал — студенческий проект, подпись стоит сотни долларов в год.</p></details>
-        <details><summary>Узнают ли преподаватель и одногруппники?</summary><p>Нет. В звонок ничего не подключается: программа слушает только вкладку в вашем браузере, как вы сами.</p></details>
-        <details><summary>Где хранятся записи?</summary><p>На вашем компьютере, в папке «Лекции». Можно включить копию на Яндекс Диск или Google Диск. На сервер Записал записи не отправляются.</p></details>
-        <details><summary>А очные пары?</summary><p>Можно загрузить запись с диктофона или видео: программа сделает из неё текст и конспект.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. Финал -->
-  <section class="final">
-    <div class="wrap reveal">
-      <h2>Попробуйте на следующей паре</h2>
-      <p>Установка и настройка — около 10 минут. Первые 3 недели бесплатно.</p>
-      <p class="phone-note only-phone">💻 Записал — программа для компьютера с Windows. Бот в Telegram пришлёт ссылку на установку, откройте её на ПК.</p>
-      <div class="cta">
-        <a class="btn primary only-pc" data-dl href="https://github.com/N1ck6/Zapisal/releases/latest/download/Zapisal-Setup.exe">Скачать для Windows</a>
-        <a class="btn ghost only-pc" data-bot href="https://t.me/LandingZapisalBot?start=landing" target="_blank" rel="noopener">Telegram-бот</a>
-        <a class="btn primary only-phone" data-bot="pc" href="https://t.me/LandingZapisalBot?start=site_phone" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.88 26.19a9 9 0 0 0-9.16-1.57L17.06 103.93a14.22 14.22 0 0 0 2.43 27.21L72 141.45V200a15.92 15.92 0 0 0 10 14.83 15.91 15.91 0 0 0 17.51-3.73l25.32-26.26L165 220a15.88 15.88 0 0 0 10.51 4 16.3 16.3 0 0 0 5-.79 15.85 15.85 0 0 0 10.67-11.63L231.77 35a9 9 0 0 0-2.89-8.81ZM78.15 126.35l-49.61-9.73 139.2-54.48ZM88 200v-47.48l24.79 21.74Zm87.53 8-82.68-72.5 119-85.29Z"/></svg>Открыть в Telegram</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>© 2026 Записал · студенческий проект</span>
-    <nav><a href="privacy.html">Политика конфиденциальности</a><a data-bot href="https://t.me/LandingZapisalBot?start=landing" target="_blank" rel="noopener">Telegram-бот</a></nav>
+<section class="hero wrap">
+ <div class="intro">
+  <h1>Вы слушали.<br>Мы <em>записали.<svg viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 19 Q146 -7 355 12 Q167 5 38 22"/></svg></em></h1>
+  <p>«Записал» превращает лекцию в&nbsp;конспект с&nbsp;формулами, примерами и&nbsp;заданиями. К&nbsp;любому объяснению можно вернуться по&nbsp;записи.</p>
+  <div class="row actions">
+   <a class="btn hot" href="#get">Попробовать бесплатно <span>↗</span></a>
+   <button id="preview" class="btn outline"><svg viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></svg>Демо</button>
   </div>
-</footer>
+  <div class="fine">21 день без карты <i></i> <a href="#windows">Windows</a> <i></i> <a href="#android">Android</a></div>
+ </div>
+ <div class="desk">
+  <div class="book">
+   <article class="page">
+    <div class="ribbon"></div>
+    <div class="meta">Теория вероятностей <b>Лекция 07</b></div>
+    <h2>Условная вероятность</h2>
+    <p>Какова вероятность события A,<br>если B уже произошло?</p>
+    <div class="diagram">
+     <svg viewBox="0 0 214 126" role="img" aria-label="Пересечение событий A и B">
+      <path d="M114 15C61 -15 -3 25 8 79S109 137 130 81Q144 40 114 15Z" fill="#b3adf7" fill-opacity=".56" stroke="#6759a1" stroke-width="2"/>
+      <path d="M110 16C161 -7 215 27 206 74S127 137 93 98Q55 48 110 16Z" fill="#ffa181" fill-opacity=".53" stroke="#bb5446" stroke-width="2"/>
+      <path d="M108 13C136 26 146 84 108 105Q54 59 108 13Z" fill="#ac577a" opacity=".34"/>
+      <text x="34" y="69">A</text><text x="160" y="69">B</text>
+     </svg>
+     <div>P(A | B) = <span>P(A ∩ B)<b>P(B)</b></span></div>
+    </div>
+    <div class="mark">Важно для экзамена</div>
+    <p>Не забыть условие: P(B) &gt; 0</p>
+   </article>
+   <div class="pencil"><b></b></div>
+  </div>
+  <button class="sound" id="sample" aria-label="Открыть демо записи"><i></i><span id="wave"></span><strong>32:18</strong></button>
+ </div>
+</section>
+<section class="wrap lesson" id="how">
+ <div class="col"><div class="label">Как это работает</div>
+ <h2>Одна пара. <br>Всё под рукой.</h2>
+ <p>Посмотрите, как из обычного занятия в браузере получается материал для подготовки к зачёту.</p>
+ <a href="#demo" class="more">Попробовать на примере ↗</a></div>
+ <div class="film"><video controls playsinline preload="none" aria-label="Демонстрация записи занятия на Windows"></video></div>
+</section>
+<section id="features" class="wrap block">
+ <div class="label">Возможности</div><h2>От первой фразы до зачёта</h2>
+ <div class="cards">
+  <article><div class="art speech"><span>Что было только что?</span><span>Разобрали формулу Байеса.</span></div>
+   <h3>Вернитесь в разговор</h3><p>На ПК текст появляется прямо во время пары. Если отвлеклись, попросите кратко пересказать последние минуты.</p></article>
+  <article><div class="art slides"><div><b>График функции</b><svg viewBox="0 0 140 55"><path d="M1 43H139M19 54V0" stroke="#aaa"/><path d="M5 10Q38 72 76 25T138 20" fill="none" stroke="#dd503b" stroke-width="3"/></svg></div></div>
+   <h3>Сохраните объяснение</h3><p>Расширение для Windows собирает слайды прямо из вкладки с лекцией. После занятия уберите лишние кадры и сохраните PDF.</p></article>
+  <article><div class="art task"><div><small>Домашнее задание</small><b>Задачи 4–7</b><span>К 14 ноября</span></div></div>
+   <h3>Вспомните, что задали</h3><p>Откройте раздел с заданиями и сроками в конспекте. Если дата вызывает сомнения, сверьтесь с расшифровкой.</p></article>
+ </div>
+</section>
+<section id="get" class="wrap block">
+ <div class="label">Установка</div><h2>Где у вас следующая пара?</h2>
+ <div class="platforms">
+ <article id="windows"><h3><svg viewBox="0 0 24 24"><path d="M2 5 11 4V11H2ZM13 3.7 22 2V11H13ZM2 13H11V20L2 19ZM13 13H22V22L13 20.3Z"/></svg>Windows</h3>
+ <p>Для онлайн-пар в Chrome, Edge, Яндекс Браузере и Opera. Windows 10 и 11.</p>
+ <a class="btn" data-dl href="https://github.com/N1ck6/Zapisal/releases/latest/download/Zapisal-Setup.exe">Скачать для Windows ↓</a>
+ <details id="windows-start"><summary>Как сделать первую запись?</summary><ol>
+ <li>Запустите установщик. В мастере настройки добавьте расширение и дождитесь отметки «Расширение подключено».</li>
+ <li>Выберите распознавание на компьютере или в облаке. Настройте сервис конспектов.</li>
+ <li>Откройте короткое видео в браузере. В расширении нажмите ●, через 20–30 секунд — ■. Проверьте звук в папке лекции.</li></ol></details>
+ <button class="more" id="copyLink">Скопировать ссылку для ПК</button><small id="copied" role="status"></small>
+ </article>
+ <article id="android"><h3><svg viewBox="0 0 24 24"><path d="M2 18A10 10 0 0 1 22 18ZM7 9 4 4M17 9 20 4" stroke-width="2"/><circle cx="7.5" cy="14" r="1" fill="var(--card)" stroke="none"/><circle cx="16.5" cy="14" r="1" fill="var(--card)" stroke="none"/></svg>Android</h3>
+ <p>Для лекций в аудитории. Запишите звук с микрофона телефона и сделайте конспект. Android 8 и новее.</p>
+ <a class="btn" id="android-apk" href="https://github.com/N1ck6/Zapisal/releases/download/android/Zapisal.apk">Скачать APK ↓</a>
+ <details><summary>Как установить или обновить?</summary><p>Откройте APK. Если потребуется, разрешите установку из браузера для этого файла. Для обновления откройте APK поверх прежней версии. При ошибке сохраните старую установку и напишите в поддержку.</p>
+ <a id="android-notes" href="https://github.com/N1ck6/Zapisal/releases/tag/android">Версия и изменения ↗</a></details>
+ <a class="more" href="https://t.me/LandingZapisalBot?start=android">Получить код в Telegram ↗</a>
+ </article>
+ </div>
+</section>
+<section class="wrap offer" id="price">
+ <div class="label">Стоимость</div><h2>21 день бесплатно</h2>
+ <p>Дальше — 100 звёзд Telegram за 150 дней.<br>Один код для двух компьютеров и двух телефонов.<br>Без автопродления.</p>
+ <a class="btn hot" href="#get">Выбрать устройство ↑</a>
+ <small>Для облачного распознавания и конспектов могут понадобиться ключи и оплата сторонних сервисов.</small>
+</section>
+<section id="faq" class="wrap block">
+ <div><div class="label">Помощь</div><h2>Есть вопросы?</h2><a class="more" href="https://t.me/LandingZapisalBot?start=feedback">Написать разработчику ↗</a></div>
+ <div>
+ <details><summary>Что нужно для конспекта?</summary><p>Выберите сервис для подготовки конспекта и добавьте его ключ в настройках. Для расшифровки звука на ПК можно выбрать локальную модель или облачный сервис. На телефоне настройте распознавание в приложении.</p></details>
+ <details><summary>Нужна ли мощная видеокарта?</summary><p>На Windows распознавание может работать на процессоре, на видеокарте NVIDIA или в облаке. На процессоре обработка может занять больше времени.</p></details>
+ <details><summary>Где остаются записи?</summary><p>На вашем устройстве. Сервер «Записал» не хранит лекции. При выборе облачных сервисов записи или текст передаются выбранным вами поставщикам. На ПК можно дополнительно настроить копию на Диске.</p></details>
+ <details><summary>Можно загрузить готовую запись?</summary><p>Да. На Windows добавьте аудио или видео. Для роликов с YouTube, Rutube и VK Видео можно использовать доступные субтитры.</p></details>
+ <details><summary>Как идёт запись онлайн-пары?</summary><p>Расширение записывает выбранную вкладку, отдельный участник в звонок не входит. Перед записью получите согласие участников.</p></details>
+ <details><summary>Обязательно пользоваться Telegram?</summary><p>На Windows пробный период включается автоматически. В Telegram можно получить код, проверить срок доступа, оплатить продление и обратиться за помощью.</p></details>
+ </div>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><img src="apple-touch-icon.png" alt="">Записал</a><a href="privacy.html">Конфиденциальность</a><a data-bot href="https://t.me/LandingZapisalBot?start=landing">Telegram ↗</a></footer>
+<dialog id="demo" aria-label="Интерактивный пример записи">
+ <form method="dialog"><strong>Демо · Теория вероятностей</strong><button aria-label="Закрыть">×</button></form>
+ <p>Это пример. Микрофон не используется.</p>
+ <div class="controls"><button id="dRec" aria-label="Начать запись">●</button><button id="dStar" disabled aria-label="Отметить важное">☆</button><button id="dStop" disabled aria-label="Остановить">■</button></div>
+ <div class="row"><b id="dState">Нажмите ● для начала</b><b id="dTime"></b></div>
+ <div id="dLive" aria-live="polite"></div><div id="dExtra" role="status"></div>
+ <div id="dPaper"><strong>Условная вероятность</strong><br>P(A | B) = P(A ∩ B) / P(B), P(B) &gt; 0<br>Формула Байеса будет на экзамене.<br>Домашнее задание — задачи 4–7 к 14 ноября.</div>
+ <a class="more" href="#get">Скачать «Записал» ↓</a>
+</dialog>
 
-<script>
-(() => {
-  const root = document.documentElement;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const $ = (s) => document.querySelector(s);
-
-  // Метка источника: ?src=vk → кнопки бота передают её дальше (в боте /activations видно, откуда пришли)
-  const src = (new URLSearchParams(location.search).get("src") || "").toLowerCase();
-  if (/^[a-z0-9_]{2,16}$/.test(src)) {
-    document.querySelectorAll("a[data-bot]").forEach((a) => {
-      a.href = a.href.replace(/start=[a-z_]+/, a.dataset.bot === "pc" ? `start=site_${src}_pc`.slice(0, 31) : `start=site_${src}`);
-    });
-  }
-
-  // Телефон: ссылку на сайт — в буфер, чтобы открыть на компьютере
-  const copy = $("#copyLink");
-  if (copy) copy.addEventListener("click", async () => {
-    const url = location.origin + location.pathname + (src ? `?src=${src}` : "");
-    try { await navigator.clipboard.writeText(url); $("#copied").textContent = "Ссылка скопирована. Откройте её на компьютере."; }
-    catch { $("#copied").textContent = url; }
-  });
-
-  // «Демо» и «Нажать ● в демо»: на ПК окно стоит в первом экране — страница уходит в самый верх, а не «чуть ниже»
-  // по краю окна; на узком экране — к окну с отступом под шапку. Кнопка записи коротко подсвечивается.
-  document.querySelectorAll('a[href="#demo"]').forEach((a) => a.addEventListener("click", (e) => {
-    e.preventDefault();
-    if (innerWidth > 960) scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    else $("#demo").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    const r = $("#dRec");
-    if (!r.disabled) { r.classList.remove("flash"); void r.offsetWidth; r.classList.add("flash"); }
-  }));
-
-  // Появление при прокрутке — один раз
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
-  // Слоган: каждое слово загорается, когда пересекает линию на 60% высоты экрана
-  const tag = $("#tagline");
-  tag.innerHTML = tag.textContent.trim().split(/\s+/).map((w) => `<span>${w}</span> `).join("");
-  const words = [...tag.querySelectorAll("span")];
-  if (reduce) words.forEach((w) => w.classList.add("lit"));
-  else {
-    let ticking = false;
-    const light = () => {
-      ticking = false;
-      const line = innerHeight * 0.6;
-      words.forEach((w) => w.classList.toggle("lit", w.getBoundingClientRect().top < line));
-    };
-    const tagIO = new IntersectionObserver((es) => {
-      const on = es[0].isIntersecting;
-      if (on) { addEventListener("scroll", onScroll, { passive: true }); light(); }
-      else removeEventListener("scroll", onScroll);
-    });
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(light); } };
-    tagIO.observe(tag);
-  }
-
-  // Подсветка пункта меню текущего раздела
-  const links = [...document.querySelectorAll(".nav-links a")];
-  const navIO = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${e.target.id}`));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  ["demo", "how", "features", "faq"].forEach((id) => navIO.observe(document.getElementById(id)));
-
-  // --- Ролик: вертикальный на телефоне, грузится только по нажатию или когда виден на мощном ПК ---
-  const film = $("#filmBox"), video = film.querySelector("video");
-  const fmt = matchMedia("(max-width: 640px)").matches ? "port" : "land";
-  const base = video.dataset[fmt];
-  video.poster = `${base}.jpg`;
-  let loaded = false;
-  const load = () => {
-    if (loaded) return;
-    loaded = true;
-    video.preload = "auto";
-    video.src = `${base}.mp4`;
-  };
-  $("#filmPlay").addEventListener("click", () => {
-    load();
-    video.muted = false;
-    film.classList.add("started");
-    video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
-  });
-  video.addEventListener("play", () => film.classList.add("started"));
-  new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting && loaded) video.pause();
-  })).observe(film);
-
-  // --- Интерактивное демо окна расширения ---
-  const LINES = [
-    "Сегодня продолжаем тему условной вероятности.",
-    "Вероятность события A при условии, что B уже произошло, обозначаем P(A|B).",
-    "Считается как вероятность совместного события, делённая на P(B).",
-    "Пример: две урны, в первой три белых шара и два чёрных.",
-    "Переходим к формуле Байеса, она обязательно будет на экзамене.",
-    "Она позволяет пересчитать вероятность гипотезы после опыта.",
-    "На дом: задачи с четвёртой по седьмую, сдать к четырнадцатому ноября.",
-  ];
-  const rec = $("#dRec"), star = $("#dStar"), stop = $("#dStop"), live = $("#dLive"), extra = $("#dExtra"), paper = $("#dPaper");
-  let timer = null, tick = null, i = 0, secs = 0, running = false;
-  const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  const say = (text, cls = "") => {
-    const p = document.createElement("p");
-    if (cls) p.className = cls;
-    p.textContent = text;
-    live.querySelector(".ph")?.remove();
-    live.appendChild(p);
-    while (live.children.length > 7) live.firstElementChild.remove();
-    return p;
-  };
-  const next = () => {
-    if (i >= LINES.length) return finish();
-    const p = say(LINES[i], "draft");
-    setTimeout(() => p.classList.remove("draft"), 900);
-    if (i === 3) {
-      extra.innerHTML = `<div class="chip"><div class="slide"><b>Урны и шары</b>P(A|B) = P(AB) / P(B)</div>Новый слайд сохранён: «Урны и шары»</div>`;
-    }
-    i += 1;
-  };
-  const begin = () => {
-    if (running) return;
-    running = true; i = 0; secs = 1832;
-    live.innerHTML = ""; extra.innerHTML = ""; paper.classList.remove("in"); $("#demo").classList.remove("has-paper");
-    rec.classList.remove("hint"); rec.disabled = true; star.disabled = false; stop.disabled = false;
-    $("#dState").textContent = "● Теория вероятностей";
-    next();
-    timer = setInterval(next, reduce ? 2600 : 1900);
-    tick = setInterval(() => { $("#dTime").textContent = fmtTime(++secs); }, 1000);
-    $("#dTime").textContent = fmtTime(secs);
-  };
-  const finish = () => {
-    if (!running) return;
-    running = false;
-    clearInterval(timer); clearInterval(tick);
-    star.disabled = true; stop.disabled = true;
-    $("#dState").textContent = "Запись остановлена"; $("#dTime").textContent = "";
-    extra.innerHTML = `<div class="done">⏳ Составляю конспект…</div>`;
-    setTimeout(() => {
-      extra.innerHTML = `<div class="done">✓ «Теория вероятностей» — конспект готов<div class="row"><span style="color:var(--muted)">Конспект.pdf · Слайды · Расшифровка</span><button class="again" type="button" id="dAgain">Ещё раз</button></div></div>`;
-      $("#demo").classList.add("has-paper");
-      requestAnimationFrame(() => paper.classList.add("in"));
-      $("#dAgain").addEventListener("click", () => { rec.disabled = false; begin(); });
-    }, 1400);
-  };
-  rec.addEventListener("click", begin);
-  stop.addEventListener("click", finish);
-  star.addEventListener("click", () => {
-    const last = [...live.querySelectorAll("p")].at(-1);
-    if (last && !last.classList.contains("star")) last.classList.add("star");
-    star.disabled = true; setTimeout(() => { if (running) star.disabled = false; }, 1500);
-  });
-  // демо само показывает себя, если гость его долго не трогает (только когда видно и только раз)
-  const demoIO = new IntersectionObserver((es) => {
-    if (es[0].isIntersecting) { setTimeout(() => { if (!running && i === 0 && !reduce) begin(); }, 6000); demoIO.disconnect(); }
-  }, { threshold: 0.6 });
-  demoIO.observe($("#demo"));
-
-  // --- «Полный» уровень: проверяем, что кадры успевают, и только тогда включаем тяжёлые эффекты ---
-  if (root.dataset.fx !== "full") return;
-  const probe = (cb) => {
-    let n = 0, t0 = 0;
-    const step = (t) => { if (!t0) t0 = t; n += 1; if (t - t0 < 700) requestAnimationFrame(step); else cb((t - t0) / n); };
-    requestAnimationFrame(step);
-  };
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
-  idle(() => probe((frame) => {
-    if (frame > 30) { root.dataset.fx = "lite"; return; } // меньше ~33 кадров в секунду — остаёмся на лёгком
-    startBackground();
-    tilt($("#win"));
-    // ролик сам стартует без звука, когда виден
-    new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting && !film.classList.contains("started")) { load(); video.muted = true; video.loop = true; video.play().catch(() => {}); }
-    }), { threshold: 0.5 }).observe(film);
-  }));
-
-  function tilt(el) {
-    const box = el.parentElement;
-    box.addEventListener("pointermove", (e) => {
-      const r = box.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      el.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
-    });
-    box.addEventListener("pointerleave", () => { el.style.transform = ""; });
-  }
-
-  // Фон: звуковая волна из точек, которая тянется к курсору. Рисуем, только когда вкладка видна, не чаще 60 к/с.
-  function startBackground() {
-    const cv = $("#fx"), ctx = cv.getContext("2d");
-    let w, h, dpr, mx = -1e4, my = -1e4, raf = 0, t = 0;
-    const resize = () => {
-      dpr = Math.min(devicePixelRatio || 1, 1.5);
-      w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr;
-    };
-    resize();
-    addEventListener("resize", resize, { passive: true });
-    addEventListener("pointermove", (e) => { mx = e.clientX * dpr; my = e.clientY * dpr; }, { passive: true });
-    const ROWS = 3, COLS = 90;
-    const draw = () => {
-      raf = requestAnimationFrame(draw);
-      t += 0.012;
-      ctx.clearRect(0, 0, w, h);
-      for (let r = 0; r < ROWS; r++) {
-        const baseY = h * (0.22 + r * 0.28);
-        ctx.fillStyle = r === 1 ? "rgba(34,211,238,.35)" : "rgba(139,108,255,.32)";
-        for (let c = 0; c < COLS; c++) {
-          const x = (c / (COLS - 1)) * w;
-          let y = baseY + Math.sin(c * 0.18 + t * (1.4 + r * 0.3)) * 28 * dpr * Math.sin(t * 0.7 + r) + Math.sin(c * 0.05 - t) * 16 * dpr;
-          const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy, R = 160 * dpr;
-          if (d2 < R * R) { const k = 1 - Math.sqrt(d2) / R; y += (my - y) * k * 0.35; }
-          ctx.beginPath(); ctx.arc(x, y, 1.6 * dpr, 0, 6.283); ctx.fill();
-        }
-      }
-    };
-    const run = () => { if (!raf && !document.hidden) draw(); };
-    const halt = () => { cancelAnimationFrame(raf); raf = 0; };
-    document.addEventListener("visibilitychange", () => (document.hidden ? halt() : run()));
-    cv.classList.add("on");
-    run();
-  }
-})();
+<script id="android-update">
+// До переключения канала и при недоступности Pages остаётся прежняя ссылка.
+fetch("./manifest.json", { cache: "no-store" })
+  .then(response => response.ok ? response.json() : null)
+  .then(manifest => {
+    const apk = manifest?.android;
+    const v = apk?.version;
+    if (!/^\d+\.\d+\.\d+$/.test(v) || apk.package !== "ru.zapisal.app") return;
+    const base = "https://github.com/N1ck6/Zapisal/releases";
+    if (apk.url !== base + "/download/android-v" + v + "/Zapisal-" + v + ".apk") return;
+    const button = document.getElementById("android-apk");
+    button.href = apk.url;
+    button.textContent = "Скачать APK " + v;
+    document.getElementById("android-notes").href = base + "/tag/android-v" + v;
+  }).catch(() => {});
 </script>
+<script src="media/studio.js"></script>
 </body>
 </html>

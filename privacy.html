@@ -13,16 +13,22 @@
   p, li { color: #d6d4e4; } .muted { color: var(--muted); font-size: 14px; }
   table { width: 100%; border-collapse: collapse; font-size: 14.5px; } td, th { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
   th { color: var(--muted); font-weight: 600; }
+  @font-face { font-family: Manrope; src: url(media/Manrope.ttf); font-display: swap }
+  body { font-family: Manrope, sans-serif; background: radial-gradient(ellipse at left top,#302843,transparent 55%),#100f1b }
+  a { color: #ffc0af } .muted { color:#bfbbce } .wrap { overflow-wrap:anywhere }
+  html[data-mode="light"] body { color:#1d1b25; background:radial-gradient(ellipse at left top,#ffdcc670,transparent 55%),#f9f7f2; --line:#281f3926; --muted:#625f68 }
+  html[data-mode="light"] :is(p, li, .muted) {color:#45414b}
+  html[data-mode="light"] a {color:#ae3025}
 </style>
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('paper')||'light'}catch{}</script>
 </head>
 <body>
 <div class="wrap">
   <a href="./">← Записал</a>
   <h1>Конфиденциальность</h1>
-  <p class="muted">Коротко: записи пар, расшифровки и конспекты остаются на вашем компьютере. Сервер программы знает только код
-    доступа и хэши — по ним нельзя узнать, кто вы.</p>
+  <p class="muted">Записи пар, расшифровки и конспекты сохраняются на компьютере или телефоне. Если вы подключаете облачные сервисы, они получают данные, необходимые для обработки.</p>
 
-  <h2>Что остаётся на вашем компьютере</h2>
+  <h2>Что хранится на вашем устройстве</h2>
   <ul>
     <li>Звук и видео пар, расшифровки, конспекты, слайды, переписка с чатом по лекциям, расписание.</li>
     <li>Ключи нейросетей и облачных Дисков, которые вы ввели в мастере настройки.</li>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 930" preserveAspectRatio="none" fill="none" stroke="#9986b6" stroke-width=".85"><defs><path id="a" d="M-20 440C190 885 479 944 800 681S1200 90 1550 150"/></defs><use href="#a" transform="translate(0 0)" opacity="1.00"/>
+<use href="#a" transform="translate(-6 10)" opacity="0.95"/>
+<use href="#a" transform="translate(-12 20)" opacity="0.90"/>
+<use href="#a" transform="translate(-18 30)" opacity="0.85"/>
+<use href="#a" transform="translate(-24 40)" opacity="0.80"/>
+<use href="#a" transform="translate(-30 50)" opacity="0.75"/>
+<use href="#a" transform="translate(-36 60)" opacity="0.70"/>
+<use href="#a" transform="translate(-42 70)" opacity="0.65"/>
+<use href="#a" transform="translate(-48 80)" opacity="0.60"/>
+<use href="#a" transform="translate(-54 90)" opacity="0.55"/>
+<use href="#a" transform="translate(-60 100)" opacity="0.50"/>
+<use href="#a" transform="translate(-66 110)" opacity="0.45"/>
+<use href="#a" transform="translate(-72 120)" opacity="0.40"/>
+<use href="#a" transform="translate(-78 130)" opacity="0.35"/>
+<use href="#a" transform="translate(-84 140)" opacity="0.30"/>
+<use href="#a" transform="translate(-90 150)" opacity="0.25"/></svg>
