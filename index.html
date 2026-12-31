@@ -13,17 +13,49 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="media/Manrope.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="media/studio.css">
+<link rel="stylesheet" href="media/showcase.css">
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('paper')||'light'}catch{}</script>
 </head>
 <body id="top">
+<div class="snow" aria-hidden="true"></div>
 <a class="skip" href="#main">К содержанию</a>
 <header class="wrap">
  <a href="#top" class="brand"><img src="apple-touch-icon.png" alt="">Записал</a>
- <nav><a href="#how">Как работает</a><a href="#features">Возможности</a><a href="#price">Стоимость</a><a href="#faq">Вопросы</a></nav>
- <div class="row"><button id="theme" aria-label="Сменить тему"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button><a class="btn small" href="#get">Скачать <span>↓</span></a></div>
+ <nav><a href="#features">Возможности</a><a href="#how">Как работает</a><a href="#price">Стоимость</a><a href="#faq">Вопросы</a></nav>
+ <div class="row">
+  <button id="motion" aria-label="Анимации" aria-pressed="true" title="Отключить анимации">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3.3 7l17.4 10M4 10l4-1-1-4m10 14-1-4 4-1M3.3 17 20.7 7M7 19l1-4-4-1m16-4-4-1 1-4"/><path class="off" d="M3 3l18 18"/></svg>
+  </button>
+  <button id="theme" aria-label="Сменить тему"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button><a class="btn small" href="#get">Скачать <span>↓</span></a>
+ </div>
 </header>
 <main id="main">
 <section class="hero wrap">
+ <div class="margin-art" aria-hidden="true">
+  <svg class="loop" viewBox="0 0 165 90">
+   <defs>
+    <linearGradient id="lilac" x2=".28" y2="1"><stop stop-color="#f6efff"/><stop offset=".35" stop-color="#c5a9ff"/><stop offset=".7" stop-color="#8f79d6"/><stop offset="1" stop-color="#dbceff"/></linearGradient>
+    <path id="coil" d="M10 62C51 76 69 14 49 14S28 84 68 70C103 58 110 17 94 14S69 81 110 70Q142 61 153 29"/>
+   </defs>
+   <use href="#coil" stroke="#68549c" stroke-width="12" y="4"/><use href="#coil" stroke="url(#lilac)" stroke-width="12"/><use href="#coil" stroke="#fff9" stroke-width="2.5" y="-3"/>
+  </svg>
+  <svg class="clip" viewBox="0 0 80 136">
+   <defs><path id="wire" d="M16 62V34C16 1 67 1 67 34v65c0 34-51 34-51 0V50c0-22 33-22 33 0v48c0 12-15 12-15 0V55"/></defs>
+   <use href="#wire" stroke="#ac3626" stroke-width="9"/>
+   <use href="#wire" stroke="#ff7254" stroke-width="8" y="-2"/><use href="#wire" stroke="#ffcfab" stroke-width="2.5" x="-1" y="-4"/>
+  </svg>
+  <svg class="plane" viewBox="0 0 130 105" stroke="none">
+   <path fill="#8280c1" d="m8 39 113-30-31 89-28-30-24 13-2-26Z"/>
+   <path fill="#fdfbff" d="M6 38 122 5 37 55Z"/><path fill="#b3a5e8" d="M37 55 122 5 40 77Z"/>
+   <path fill="#ece6ff" d="M47 58 122 5 89 92Z"/><path fill="#7260b9" d="m47 58-7 19 19-9Z"/>
+  </svg>
+  <svg class="spark" viewBox="0 0 84 88">
+   <defs><path id="glint" stroke-width="6" d="M42 8Q46 40 77 44 47 49 42 79 36 49 7 44 36 39 42 8Z"/></defs>
+   <use href="#glint" fill="#ec8c2c" stroke="#ec8c2c"/>
+   <use href="#glint" y="-4" fill="#ffcb52" stroke="#ffcb52"/>
+   <path d="M20 40Q38 36 41 16" stroke="#fff6c1" stroke-width="4"/>
+  </svg>
+ </div>
  <div class="intro">
   <h1>Вы слушали.<br>Мы <em>записали.<svg viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 19 Q146 -7 355 12 Q167 5 38 22"/></svg></em></h1>
   <p>«Записал» превращает лекцию в&nbsp;конспект с&nbsp;формулами, примерами и&nbsp;заданиями. К&nbsp;любому объяснению можно вернуться по&nbsp;записи.</p>
@@ -57,23 +89,64 @@
   <button class="sound" id="sample" aria-label="Открыть демо записи"><i></i><span id="wave"></span><strong>32:18</strong></button>
  </div>
 </section>
+<section id="features" class="wrap block">
+ <div class="label">Возможности</div>
+ <div class="show-title"><h2>От первой фразы до зачёта</h2><span>Попробуйте сами <svg viewBox="0 0 54 40" aria-hidden="true"><path d="M4 4c25 15 33-10 20-1S20 27 48 32m-7-10 8 11-13 3"/></svg></span></div>
+ <div class="examples">
+  <article class="excerpt">
+   <h3>Что я пропустил?</h3>
+   <p>На ПК можно читать расшифровку во время пары и попросить пересказ последних минут. Выберите момент ниже.</p>
+   <div class="excerpt-ui">
+    <div class="track-title"><i></i> Теория вероятностей <span>Лекция 07</span></div>
+    <div class="stamps" role="group" aria-label="Выберите время в расшифровке">
+     <button aria-pressed="true" data-quote="У нас в группе 30 человек. Из них 12 ходят на плавание, а 6 занимаются ещё и бегом."><span></span>12:04</button>
+     <button aria-pressed="false" data-quote="Если мы уже знаем, что студент ходит на плавание, то выбираем только из этих двенадцати."><span></span>12:19</button>
+     <button aria-pressed="false" data-quote="Из двенадцати пловцов шестеро ещё и бегают. Делим шесть на двенадцать и получаем 50 процентов."><span></span>12:32</button>
+    </div>
+    <p aria-live="polite">У нас в группе 30 человек. Из них 12 ходят на плавание, а 6 занимаются ещё и бегом.</p>
+   </div>
+  </article>
+  <article class="deadlines">
+   <h3>Что задали?</h3>
+   <p>На Android сроки со всех пар собраны вместе. Отмечайте сделанное.</p>
+   <div class="todo">
+    <div><b>На этой неделе</b><output aria-live="polite">1 из 3</output></div>
+    <label><input type="checkbox" checked><span>Прочитать главу 2</span><small>Пн</small></label>
+    <label><input type="checkbox"><span>Решить задачи 4–7</span><small>Ср</small></label>
+    <label><input type="checkbox"><span>Сдать отчёт</span><small>Пт</small></label>
+   </div>
+  </article>
+  <article class="recall">
+   <h3>Помните формулу?</h3>
+   <p>Превратите лекции в карточки. Вспомните ответ и нажмите, чтобы себя проверить.</p>
+   <button class="study" aria-pressed="false">
+    <span><small>Вопрос</small>Что означает P(A | B)?<i>Перевернуть ↻</i></span>
+    <span aria-hidden="true"><small>Ответ</small>Вероятность A, если B уже произошло.<i>К вопросу ↻</i></span>
+   </button>
+  </article>
+  <article class="slides-demo">
+   <h3>Слайды уже у вас</h3>
+   <p>Расширение сохраняет слайды из вкладки с лекцией. После пары выберите нужные и соберите PDF.</p>
+   <div class="slide-picker">
+    <button aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+    <div class="slide-stack" aria-live="polite">
+     <div><small>01 / 03　 Теория вероятностей</small><b>События A и B</b>
+      <svg viewBox="0 0 194 74" role="img" aria-label="Пересечение двух событий"><ellipse cx="70" cy="37" rx="50" ry="33" fill="#bba7fa99" stroke="#6759a1"/><ellipse cx="124" cy="37" rx="50" ry="33" fill="#fc916f88" stroke="#af5742"/><text x="44" y="46">A</text><text x="135" y="46">B</text></svg>
+     </div>
+     <div hidden><small>02 / 03　 Теория вероятностей</small><b>Условная вероятность</b><span>P(A | B) = <i>P(A ∩ B)<u>P(B)</u></i></span></div>
+     <div hidden><small>03 / 03　 Теория вероятностей</small><b>Бегуны среди пловцов</b><span>6 из 12 = 50%</span></div>
+    </div>
+    <button aria-label="Следующий слайд"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+   </div>
+  </article>
+ </div>
+</section>
 <section class="wrap lesson" id="how">
  <div class="col"><div class="label">Как это работает</div>
  <h2>Одна пара. <br>Всё под рукой.</h2>
- <p>Посмотрите, как из обычного занятия в браузере получается материал для подготовки к зачёту.</p>
- <a href="#demo" class="more">Попробовать на примере ↗</a></div>
+ <p>Попробуйте записать короткую веб-лекцию. Отметьте важную фразу и найдите её в готовом конспекте.</p>
+ <a href="#demo" class="more">Запустить демо на 30 секунд ↗</a></div>
  <div class="film"><video controls playsinline preload="none" aria-label="Демонстрация записи занятия на Windows"></video></div>
-</section>
-<section id="features" class="wrap block">
- <div class="label">Возможности</div><h2>От первой фразы до зачёта</h2>
- <div class="cards">
-  <article><div class="art speech"><span>Что было только что?</span><span>Разобрали формулу Байеса.</span></div>
-   <h3>Вернитесь в разговор</h3><p>На ПК текст появляется прямо во время пары. Если отвлеклись, попросите кратко пересказать последние минуты.</p></article>
-  <article><div class="art slides"><div><b>График функции</b><svg viewBox="0 0 140 55"><path d="M1 43H139M19 54V0" stroke="#aaa"/><path d="M5 10Q38 72 76 25T138 20" fill="none" stroke="#dd503b" stroke-width="3"/></svg></div></div>
-   <h3>Сохраните объяснение</h3><p>Расширение для Windows собирает слайды прямо из вкладки с лекцией. После занятия уберите лишние кадры и сохраните PDF.</p></article>
-  <article><div class="art task"><div><small>Домашнее задание</small><b>Задачи 4–7</b><span>К 14 ноября</span></div></div>
-   <h3>Вспомните, что задали</h3><p>Откройте раздел с заданиями и сроками в конспекте. Если дата вызывает сомнения, сверьтесь с расшифровкой.</p></article>
- </div>
 </section>
 <section id="get" class="wrap block">
  <div class="label">Установка</div><h2>Где у вас следующая пара?</h2>
@@ -119,49 +192,118 @@
  <form method="dialog" class="meeting-bar">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19v-3m5 3v-7m5 7V8m5 11V4"/></svg>
   <strong>Основы веб-разработки</strong><span>Демо</span>
+  <button type="button" id="dToggle" aria-expanded="true" aria-controls="dPopup" title="Свернуть расширение">
+   <img src="favicon-32.png" alt="">Записал<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
   <button aria-label="Закрыть демо"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
  </form>
  <div class="meeting">
   <div class="stage">
-   <img src="media/http.svg" alt="Как получить расписание? Браузер отправляет запрос GET /schedule, сервер возвращает ответ 200 OK с расписанием.">
-   <div class="presenter">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>
-    АК · Преподаватель
+   <div class="share-info">
+    <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+    Анна К. · Демонстрация экрана <span id="dPage">1 / 3</span>
+   </div>
+   <div class="screen">
+    <div class="deck">
+     <section class="slide cover">
+      <div class="course"><i>&lt;/&gt;</i> Веб-разработка</div>
+      <h3>Как браузер<br>получает<br>расписание?</h3>
+      <p>Запрос и ответ в HTTP</p>
+      <div class="slide-foot">Лекция 03 <span>Анна К.</span></div>
+      <svg class="cover-art" viewBox="0 0 330 400" aria-hidden="true">
+       <defs>
+        <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#4355be" stroke="none"/></pattern>
+        <g id="server-box" stroke="#283382" stroke-width="2">
+         <path d="M0 0 75-36 145-2 69 35Z" fill="#e1e6ff"/><path d="M0 0v22l69 35V35Z" fill="#fff"/><path d="M69 35v22l76-37V-2Z" fill="#4959cb"/>
+         <path d="M10 15l21 11"/><circle cx="55" cy="36" r="3" fill="#64c993"/>
+        </g>
+       </defs>
+       <path fill="url(#dots)" opacity=".34" stroke="none" d="M0 0h330v400H0Z"/>
+       <g fill="none" stroke="#3447bf" stroke-width="2.6" stroke-dasharray="6 7">
+        <path d="M204 136l61 31q9 5 0 10l-78 39"/><path d="M158 307l-91-46q-9-5 0-10l63-32"/>
+       </g>
+       <path d="m245 150 20 17-25-3m-149 100-23-3 15 16" stroke="#3447bf" fill="#3447bf"/>
+       <g transform="translate(145 260)">
+        <use href="#server-box"/><use href="#server-box" y="-30"/><use href="#server-box" y="-60"/>
+       </g>
+       <g transform="matrix(1 .48 0 1 32 41)" stroke="#283382" stroke-width="2.4">
+        <rect x="9" y="-8" width="155" height="119" rx="10" fill="#4255d4"/>
+        <rect width="155" height="119" rx="10" fill="white"/>
+        <path d="M0 23h155M12 12h1m8 0h1m8 0h1"/><rect x="14" y="37" width="38" height="66" rx="4" fill="#eef989"/>
+        <path d="M67 43h70M67 64h38m-38 19h55m-55 18h56" stroke-width="5"/>
+       </g>
+       <circle cx="262" cy="84" r="24" fill="#eff994" stroke="#283382" stroke-width="2"/>
+       <path d="m251 84 7 7 14-16" stroke="#283382" stroke-width="4"/>
+      </svg>
+     </section>
+     <section class="slide" hidden>
+      <img src="media/http.svg" alt="Браузер отправляет GET /schedule. Сервер возвращает 200 OK и расписание в JSON.">
+     </section>
+     <section class="slide network" hidden>
+      <div class="course"><i>&lt;/&gt;</i> Веб-разработка</div>
+      <h3>Где посмотреть ответ?</h3>
+      <div class="inspect">
+       <div>Элементы　 Консоль　 <b>Сеть</b></div>
+       <div>Имя <span>Статус</span><span>Тип</span></div>
+       <div>index.html<span>200</span><span>document</span></div>
+       <div>schedule<span>200 OK</span><span>fetch</span></div>
+      </div>
+      <div class="slide-foot">Практика <span>Инструменты разработчика</span></div>
+     </section>
+     <span class="laser" hidden></span>
+    </div>
    </div>
   </div>
-  <section class="recorder" aria-label="Записал">
-   <div class="rec-head">
-    <img src="apple-touch-icon.png" alt="">Записал
-    <span id="dTime">00:00</span>
+  <div class="participants" aria-label="Участники встречи" role="group"></div>
+  <section id="dPopup" class="recorder" aria-label="Расширение Записал">
+   <div class="rec-head">Записал <i title="Программа на ПК подключена"></i>
+    <button id="dTheme" title="Сменить тему расширения" aria-label="Светлая тема расширения" aria-pressed="false"></button>
    </div>
-   <div class="rec-controls">
-    <button id="dRec" autofocus>Начать запись</button>
-    <button id="dStop" hidden>Стоп</button>
-    <button id="dStar" hidden aria-label="Отметить важное" title="Отметить важное"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1Z"/></svg></button>
-    <button id="dAgain" hidden>Ещё раз</button>
-    <b id="dState" role="status"></b>
+   <div class="rec-tabs">
+    <button data-panel="record" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>Запись</button>
+    <button data-panel="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>Календарь</button>
+    <button data-panel="subjects"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg>Предметы</button>
+    <button data-panel="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path stroke-width="4" d="M12 3v2m0 14v2M3 12h2m14 0h2M6 6l1 1m10 10 1 1M6 18l1-1M17 7l1-1"/></svg>Настройки</button>
    </div>
-   <div id="dHint">Попробуйте записать эту пару. Вы увидите расшифровку и готовый конспект.<br><b>Демо работает без микрофона.</b></div>
-   <div id="dLive" role="log" aria-label="Расшифровка" tabindex="0" hidden></div>
-   <div id="dPaper" tabindex="0" hidden>
-    <p><code>GET /schedule</code> запрашивает расписание. В ответе <code>200 OK</code> приходят данные в JSON.</p>
-    <p><b>На дом</b> — проверить код ответа во вкладке «Сеть».</p>
+   <div id="dInfo" hidden><strong></strong><p></p><button>Вернуться к записи</button></div>
+   <div id="dMain">
+    <div class="rec-status"><button data-panel="weekly">Итоги недели</button><b id="dState" role="status"></b><span id="dTime" hidden>00:00</span></div>
+    <div class="rec-source">
+     <button data-panel="source">Лекция 3. Основы веб-разработки<svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+     <button id="dGo" title="Перейти на вкладку" aria-label="Перейти на вкладку"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+    </div>
+    <div class="rec-controls">
+     <button id="dRec" autofocus aria-label="Начать запись" title="Начать запись"></button>
+     <button id="dPause" hidden title="Пауза" aria-label="Пауза"></button>
+     <button id="dStar" hidden aria-label="Отметить важное" title="Отметить важное" aria-pressed="false">★</button>
+     <button id="dStop" hidden aria-label="Остановить и сделать конспект" title="Остановить и сделать конспект"></button>
+     <button id="dAgain" hidden>Ещё раз</button>
+     <a class="btn" href="#get" hidden>Скачать «Записал»</a>
+    </div>
+    <div class="rec-links">
+     <button data-panel="chat">Чат по лекциям</button>
+     <button data-panel="file">Загрузить файл</button>
+     <button data-panel="redo">Пересоздать</button>
+    </div>
+    <button class="rec-options" data-panel="options">▸　Параметры записи</button>
+    <div id="dHint">Нажмите на красный круг, чтобы записать 30 секунд лекции. Демо без микрофона.</div>
+    <div class="rec-results" hidden>
+     <button id="dText">Расшифровка</button><button id="dNotes">Конспект</button>
+    </div>
+    <div id="dLive" role="log" aria-label="Расшифровка" tabindex="0" hidden></div>
+    <div id="dPaper" aria-label="Конспект" role="region" tabindex="0" hidden></div>
    </div>
-   <a class="more" href="#get">Скачать «Записал» ↓</a>
   </section>
-  <div class="participants" role="img" aria-label="Шесть участников встречи">
-   <div><b>АК</b></div><div><b>МЛ</b></div><div><b>НС</b></div>
-   <div><b>ЕВ</b></div><div><b>ДП</b></div><div><b>ТР</b></div>
-  </div>
   <div class="meeting-chat" tabindex="0" role="region" aria-label="Чат встречи">
    <strong>Чат встречи</strong>
-   <div><b>МЛ</b> Где увидеть ответ?</div>
-   <div><b>ДП</b> В браузере во вкладке «Сеть»</div>
-   <div><b>МЛ</b> Вижу 200, спасибо!</div>
+   <div><b>Анна К.</b>Слайды видно?</div>
+   <div><b>Михаил</b>Да, всё видно!</div>
+   <div hidden><b>Лиза</b>А где посмотреть ответ сервера?</div>
+   <div hidden><b>Анна К.</b>Сейчас покажу на примере расписания.</div>
+   <div hidden><b>Михаил</b>Нашёл вкладку «Сеть», спасибо!</div>
   </div>
  </div>
 </dialog>
-
 <script id="android-update">
 // До переключения канала и при недоступности Pages остаётся прежняя ссылка.
 fetch("./manifest.json", { cache: "no-store" })
@@ -170,7 +312,7 @@ fetch("./manifest.json", { cache: "no-store" })
     const apk = manifest?.android;
     const v = apk?.version;
     if (!/^\d+\.\d+\.\d+$/.test(v) || apk.package !== "ru.zapisal.app") return;
-    const base = "https://github.com/{{RELEASES_REPO}}/releases";
+    const base = "https://github.com/N1ck6/Zapisal/releases";
     if (apk.url !== base + "/download/android-v" + v + "/Zapisal-" + v + ".apk") return;
     const button = document.getElementById("android-apk");
     button.href = apk.url;
@@ -179,5 +321,6 @@ fetch("./manifest.json", { cache: "no-store" })
   }).catch(() => {});
 </script>
 <script src="media/studio.js"></script>
+<script src="media/showcase.js"></script>
 </body>
 </html>

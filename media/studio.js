@@ -44,76 +44,230 @@ for(let i=0;i<49;i++){
     catch { $("#copied").textContent = url; }
   });
 
-  const dialog = $("#demo"), rec = $("#dRec"), stop = $("#dStop"), star = $("#dStar"),
+  const dialog = $("#demo"), popup = $("#dPopup"), toggle = $("#dToggle");
+  const rec = $("#dRec"), stop = $("#dStop"), star = $("#dStar"), pause = $("#dPause"),
     again = $("#dAgain"), live = $("#dLive"), paper = $("#dPaper"), hint = $("#dHint"),
-    state = $("#dState"), clock = $("#dTime");
-  const lines = [
-    "Разберём, как сайт получает расписание.",
-    "Открываем страницу. Браузер отправляет запрос на сервер.",
-    "Посмотрите на верхнюю стрелку. Здесь GET означает, что мы хотим получить данные.",
-    "А /schedule — это путь к расписанию.",
-    "Теперь нижняя стрелка. Сервер возвращает ответ.",
-    "Код 200 OK говорит, что запрос выполнен успешно.",
-    "В теле ответа приходит расписание в формате JSON.",
-    "В поле time видим десять утра, в subject — занятие по вебу.",
-    "Дома откройте вкладку «Сеть» в инструментах разработчика.",
-    "Найдите запрос расписания и проверьте код ответа."
+    state = $("#dState"), clock = $("#dTime"), chat = $(".meeting-chat");
+  const slides = dialog.querySelectorAll(".slide");
+  const pointer = $(".laser");
+  const participants = ["Анна К.", "Михаил", "Лиза", "Денис", "София", "Вы"];
+  for (const [i, name] of participants.entries()) {
+    const tile = document.createElement("div");
+    const path = i ? "M9 5a3 3 0 0 1 6 0v5M9 9v2a3 3 0 0 0 5 2M5 10v1a7 7 0 0 0 12 5M12 18v4M3 3l18 18"
+                   : "M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4";
+    tile.innerHTML = '<b>'+name[0]+'</b><span>'+name+'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span>';
+    tile.setAttribute("aria-label", name + (i ? ", микрофон выключен" : ", преподаватель"));
+    $(".participants").append(tile);
+  }
+
+  // Каждая фраза привязана к слайду. Конспект содержит только пройденную часть.
+  const cues = [
+    [0, 0, "Давайте разберём, как браузер получает расписание занятий."],
+    [3, 0, "Вы открываете личный кабинет. Откуда он знает, какая у вас первая пара?"],
+    [7, 1, "Посмотрите на верхнюю стрелку. Браузер отправляет запрос GET /schedule."],
+    [11, 1, "GET означает, что мы запрашиваем данные. А /schedule — путь к расписанию."],
+    [15, 1, "Обратно приходит ответ. Код 200 OK означает, что запрос выполнен успешно."],
+    [19, 1, "Внизу пример JSON. Первая пара в десять утра, предмет — веб-разработка."],
+    [23, 2, "Посмотреть ответ можно на вкладке «Сеть» в инструментах разработчика."],
+    [27, 2, "Дома найдите запрос schedule и проверьте его статус."]
   ];
-  let timer, started;
-  function showMode(mode) {
+  const messages = [...chat.querySelectorAll("div")];
+  const messageTimes = [0, 0, 10, 16, 26];
+  const duration = 30000;
+  let timer, started, elapsed = 0;
+  const marked = new Set();
+  const mode = () => dialog.dataset.state;
+  const time = sec => "00:" + String(sec).padStart(2, "0");
+  function expand(open) {
+    popup.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.title = open ? "Свернуть расширение" : "Открыть расширение";
+    if (!open) toggle.focus({preventScroll:true});
+  }
+  toggle.onclick = () => expand(popup.hidden);
+  $("#dGo").onclick = () => expand(false);
+  $("#dTheme").onclick = () => {
+    $("#dTheme").setAttribute("aria-pressed", String(popup.classList.toggle("light")));
+  };
+
+  const previews = {
+    calendar: ["Сегодня · 10:00", "Основы веб-разработки. В календаре расширения можно настроить напоминание и добавить ссылку на пару."],
+    subjects: ["Веб-разработка", "В папке предмета хранятся записи, расшифровки и конспекты. Сегодняшняя пара — «Как браузер получает расписание?»"],
+    settings: ["Настройки", "В демо можно переключить тему кнопкой вверху. В расширении здесь настраиваются распознавание речи и создание конспектов."],
+    weekly: ["Итоги недели", "Здесь собираются темы и задания по всем предметам. Для примера запишите пару и посмотрите, какое задание попадёт в конспект."],
+    source: ["Выбор вкладки", "В демо открыта одна встреча. В расширении выберите вкладку, из которой слышно преподавателя."],
+    chat: ["Чат по лекциям", "После занятия можно задать вопрос по записи. Например, «Где увидеть код ответа сервера?»"],
+    file: ["Загрузка файла", "Если пара уже записана, в расширении можно выбрать файл с компьютера и получить конспект. Здесь используется учебная встреча."],
+    redo: ["Пересоздать", "В расширении можно заново составить конспект из сохранённого текста. В демо попробуйте отметить важное звёздочкой."],
+    options: ["Параметры записи", "В расширении можно выбрать язык и включить сохранение слайдов. Здесь используется готовый пример без доступа к звуку и экрану."]
+  };
+  function panel(name) {
+    const info = $("#dInfo");
+    info.hidden = name === "record";
+    $("#dMain").hidden = !info.hidden;
+    for (const button of popup.querySelectorAll(".rec-tabs button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.panel === name));
+    }
+    if (!info.hidden) {
+      const [title, body] = previews[name];
+      info.querySelector("strong").textContent = title;
+      info.querySelector("p").textContent = body;
+    }
+  }
+  for (const button of popup.querySelectorAll("[data-panel]")) {
+    button.onclick = () => {
+      panel(button.dataset.panel);
+      if (button.closest("#dMain")) $("#dInfo button").focus({preventScroll:true});
+    };
+  }
+  $("#dInfo button").onclick = () => {
+    panel("record");
+    popup.querySelector(".rec-tabs button").focus({preventScroll:true});
+  };
+  function result(notes) {
+    live.hidden = notes;
+    paper.hidden = !notes;
+    $("#dText").setAttribute("aria-pressed", String(!notes));
+    $("#dNotes").setAttribute("aria-pressed", String(notes));
+  }
+  $("#dText").onclick = () => result(false);
+  $("#dNotes").onclick = () => result(true);
+  function showMode(next) {
     clearInterval(timer);
-    dialog.dataset.state = mode;
-    rec.hidden = hint.hidden = mode !== "ready";
-    star.hidden = stop.hidden = live.hidden = mode !== "recording";
-    again.hidden = paper.hidden = mode !== "done";
-    state.textContent = {ready: "", recording: "Идёт запись", done: "Конспект готов"}[mode];
+    dialog.dataset.state = next;
+    const ready = next === "ready", done = next === "done", paused = next === "paused";
+    rec.hidden = hint.hidden = !ready;
+    clock.hidden = ready;
+    star.hidden = stop.hidden = pause.hidden = ready || done;
+    pause.title = paused ? "Продолжить" : "Пауза";
+    pause.setAttribute("aria-label", pause.title);
+    again.hidden = $(".rec-results").hidden = $(".rec-controls a").hidden = !done;
+    live.hidden = ready || done;
+    paper.hidden = !done;
+    state.textContent = {ready:"", recording:"Идёт запись", paused:"На паузе", done:"Конспект готов"}[next];
+  }
+  const points = [null, null, [60,46], [42,46], [52,64], [34,93], [39,43], [58,72]];
+  function showSlide(index) {
+    const current = cues[index][1];
+    slides.forEach((slide, i) => { slide.hidden = i !== current; });
+    $("#dPage").textContent = (current + 1) + " / " + slides.length;
+    const point = points[index];
+    pointer.hidden = !point;
+    if (point) {
+      pointer.style.left = point[0] + "%";
+      pointer.style.top = point[1] + "%";
+    }
+  }
+  function stage(sec) {
+    showSlide(cues.findLastIndex(([at]) => at <= sec));
+    messages.forEach((message, i) => {
+      const hidden = sec < messageTimes[i];
+      if (message.hidden === hidden) return;
+      const follow = chat.scrollHeight - chat.clientHeight - chat.scrollTop < 10;
+      message.hidden = hidden;
+      if (follow && !hidden) chat.scrollTop = chat.scrollHeight;
+    });
   }
   function update() {
-    if (!dialog.open) return;
-    const elapsed = Math.min(performance.now() - started, 30000);
+    if (!dialog.open || mode() !== "recording") return;
+    elapsed = Math.min(Math.max(0, performance.now() - started), duration);
     const seconds = Math.floor(elapsed / 1000);
-    clock.textContent = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
-    // Пока читают прошлые фразы, сохраняем положение прокрутки.
-    const follow = live.scrollHeight - live.clientHeight - live.scrollTop < 8;
-    const count = Math.min(lines.length, 1 + Math.floor(elapsed / 2500));
-    while (live.childElementCount < count) {
+    if (clock.textContent === time(seconds) && live.childElementCount) return;
+    clock.textContent = time(seconds);
+    stage(seconds);
+    const follow = live.scrollHeight - live.clientHeight - live.scrollTop < 10;
+    while (live.childElementCount < cues.length && cues[live.childElementCount][0] <= seconds) {
+      const [at, , text] = cues[live.childElementCount];
       const phrase = document.createElement("p");
-      phrase.textContent = lines[live.childElementCount];
+      const stamp = document.createElement("time");
+      stamp.textContent = time(at);
+      phrase.append(stamp, text);
       live.append(phrase);
       star.setAttribute("aria-pressed", "false");
     }
     if (follow) live.scrollTop = live.scrollHeight;
-    if (seconds >= 30) finish();
+    if (elapsed >= duration) finish();
+  }
+  function play() {
+    showMode("recording");
+    started = performance.now() - elapsed;
+    timer = setInterval(update, 200);
+    update();
   }
   function begin() {
-    showMode("recording");
+    elapsed = 0;
+    marked.clear();
     live.replaceChildren();
-    started = performance.now();
-    update();
-    timer = setInterval(update, 500);
-    stop.focus({preventScroll:true});
+    paper.replaceChildren();
+    chat.scrollTop = 0;
+    play();
+    pause.focus({preventScroll:true});
+  }
+  function stampButton(i) {
+    const stamp = document.createElement("button");
+    stamp.textContent = time(cues[i][0]);
+    stamp.title = "Показать слайд";
+    stamp.setAttribute("aria-label", "Показать слайд на " + stamp.textContent);
+    stamp.onclick = () => {
+      showSlide(i);
+      dialog.scrollTop = 0;
+    };
+    return stamp;
   }
   function finish() {
-    const returnFocus = dialog.querySelector(".recorder").contains(document.activeElement);
+    const returnFocus = $("#dMain").contains(document.activeElement);
     showMode("done");
-    paper.scrollTop = 0;
+    const count = live.childElementCount;
+    const note = (text, kind = "") => {
+      const p = document.createElement("p");
+      p.className = kind;
+      p.textContent = text;
+      paper.append(p);
+      return p;
+    };
+    note("Получение расписания через HTTP");
+    live.querySelectorAll("time").forEach((stamp,i) => stamp.replaceWith(stampButton(i)));
+    if (count >= 8) note("На дом — найти запрос schedule и проверить его статус.", "task-note");
+    for (const i of [...marked].sort((a,b) => a-b)) {
+      note(cues[i][2], "important").prepend("★ ", stampButton(i));
+    }
+    if (count < 3 && !marked.size) note("Тема занятия — как браузер узнаёт время первой пары из расписания.");
+    if (count >= 3) note("Браузер запрашивает расписание у сервера с помощью GET /schedule.");
+    if (count >= 5) note("Код 200 OK означает, что запрос выполнен успешно.");
+    if (count >= 6) note("В примере сервер вернул JSON. В 10:00 начинается веб-разработка.");
+    if (count >= 7) note("Ответ виден на вкладке «Сеть» в инструментах разработчика.");
+    toggle.title = popup.hidden ? "Открыть готовый конспект" : "Свернуть расширение";
+    result(true);
+    paper.scrollTop = live.scrollTop = 0;
     if (returnFocus) again.focus({preventScroll:true});
   }
   rec.onclick = again.onclick = begin;
-  stop.onclick = finish;
+  pause.onclick = () => {
+    if (mode() === "paused") return play();
+    update();
+    if (mode() === "recording") showMode("paused");
+  };
+  stop.onclick = () => {
+    update();
+    if (mode() !== "done") finish();
+  };
   star.onclick = () => {
-    const marked = live.lastElementChild.classList.toggle("star");
-    star.setAttribute("aria-pressed", String(marked));
+    const i = live.childElementCount - 1;
+    const active = live.lastElementChild.classList.toggle("star");
+    if (active) marked.add(i); else marked.delete(i);
+    star.setAttribute("aria-pressed", String(active));
   };
   for (const trigger of document.querySelectorAll('#preview,#sample,[href="#demo"]')) {
     trigger.onclick = event => {
       event.preventDefault();
       video.pause();
+      panel("record");
+      expand(true);
       showMode("ready");
-      clock.textContent = "00:00";
+      stage(0);
+      clock.textContent = time(0);
       dialog.showModal();
-      dialog.scrollTop = 0;
-      $(".meeting-chat").scrollTop = 0;
+      dialog.scrollTop = chat.scrollTop = 0;
     };
   }
   dialog.querySelector("a").onclick = () => dialog.close();
