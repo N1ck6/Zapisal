@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480" font-family="Arial, sans-serif" fill="#22223d">
+  <rect width="760" height="480" fill="#fffdf8"/>
+  <path d="M56 77H704M56 389H704" stroke="#dedcea" stroke-width="2"/>
+  <g font-size="17" font-weight="bold" letter-spacing="2" fill="#635493">
+    <text x="56" y="52">ВЕБ  /  ЛЕКЦИЯ 03</text>
+    <text x="482" y="52">HTTP</text>
+  </g>
+  <text x="55" y="138" font-size="46" font-weight="bold" letter-spacing="-1.7">Как получить расписание?</text>
+  <g stroke="#483977" stroke-width="3" stroke-linejoin="round">
+    <rect x="64" y="201" width="152" height="104" rx="10" fill="#dacffa" stroke="none"/>
+    <rect x="56" y="193" width="152" height="104" rx="10" fill="#f3efff"/>
+    <path d="M56 219H208"/>
+    <path d="M70 206h1m11 0h1m11 0h1" stroke-width="6" stroke-linecap="round"/>
+    <path d="M78 241h16m13 0h71M78 258h16m13 0h46M78 275h16m13 0h57" stroke-linecap="round"/>
+  </g>
+  <g stroke="#8f4427" stroke-width="3" fill="#ffdbc4">
+    <rect x="566" y="192" width="128" height="31" rx="7"/>
+    <rect x="566" y="231" width="128" height="31" rx="7"/>
+    <rect x="566" y="270" width="128" height="31" rx="7"/>
+    <path d="M581 208h23m-23 39h23m-23 39h23" stroke-linecap="round"/>
+    <path d="M673 208h1m-1 39h1m-1 39h1" stroke-linecap="round" stroke-width="8"/>
+  </g>
+  <g font-family="Consolas, monospace" font-size="25" font-weight="bold" text-anchor="middle">
+    <text x="389" y="208" fill="#53418e">GET /schedule</text>
+    <text x="389" y="296" fill="#944220">200 OK + JSON</text>
+  </g>
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M254 227H521m-14-12 14 12-14 12" stroke="#7159c1"/>
+    <path d="M521 261H254m14-12-14 12 14 12" stroke="#df7447"/>
+  </g>
+  <g font-size="25" text-anchor="middle" font-weight="bold">
+    <text x="132" y="349">Браузер</text><text x="630" y="349">Сервер</text>
+  </g>
+  <text x="56" y="440" font-size="24" font-family="Consolas, monospace">{ <tspan fill="#53418e">"time"</tspan>: "10:00", <tspan fill="#53418e">"subject"</tspan>: "Веб" }</text>
+</svg>
