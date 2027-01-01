@@ -17,19 +17,19 @@
  },
  "source": "9203446b6dba707fe831dd5783c194fcb791412f",
  "android": {
-  "version": "0.4.1",
-  "versionCode": 5,
+  "version": "0.4.3",
+  "versionCode": 7,
   "package": "ru.zapisal.app",
-  "source": "9203446b6dba707fe831dd5783c194fcb791412f",
+  "source": "f899f24928675e079e5fe17d86268a3336932fbd",
   "certificate": "a669a7fa07bbb5752eb9d112bf1a2edbd799df476d3213ea0f8d053bf37c1bae",
-  "url": "https://github.com/N1ck6/Zapisal/releases/download/android-v0.4.1/Zapisal-0.4.1.apk",
-  "sha256": "c42abf3db58d102a5dba54450887ffd56c00589815cf2730c9ef0c205fd9d259",
-  "size": 3419060
+  "url": "https://github.com/N1ck6/Zapisal/releases/download/android-v0.4.3/Zapisal-0.4.3.apk",
+  "sha256": "01a85269729f7df7e94915e1a55fe45cb725ca05b212c9df4b4a761ecfc4a7df",
+  "size": 3458717
  },
  "cuda": {
   "url": "https://github.com/N1ck6/Zapisal/releases/download/cuda-cu12/cuda-cu12.zip",
   "sha256": "754c6f3a67150b33b51c76df0dad493a866fe2894d0a9f8afce7bcf718a6c2f5",
   "size": 1296059022
  },
- "signature": "CLrORxU7dXEkkFNVqvqgnEPEu6i5ecJBS3Vn0RvZB0cZADPcNygjIbGtaVBtAwAMHEWP8BuVRZqn5MiSzv7yDw=="
+ "signature": "II7upee3yvPbYt9+BRFexBNrCkOv7vgG1j3X47B21V+gAjlJf++9Ki+m30jzpqhA4ICbKRQjGibon0OcgYoxBg=="
 }
